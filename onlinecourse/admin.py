@@ -1,49 +1,52 @@
 from django.contrib import admin
-from django.contrib.auth.models import User, Group
-from django.contrib.contenttypes.models import ContentType
-from django.contrib.sessions.models import Session
-from django.contrib.admin.models import LogEntry
-from .models import Course, Lesson, Exam, Question, Choice, Submission
+from .models import (
+    Choice,
+    Course,
+    Instructor,
+    Learner,
+    Lesson,
+    Question,
+    Submission,
+)
 
 
-class ChoiceInline(admin.TabularInline):
+class ChoiceInline(admin.StackedInline):
     model = Choice
-    extra = 2
+    extra = 4
 
 
 class QuestionInline(admin.StackedInline):
     model = Question
+    extra = 2
+
+
+class CourseAdmin(admin.ModelAdmin):
+    inlines = [LessonInline, QuestionInline]
+    list_display = ("name",)
+    search_fields = ("name", "description")
+
+
+class LessonInline(admin.StackedInline):
+    model = Lesson
     extra = 1
 
 
-@admin.register(Question)
-class QuestionAdmin(admin.ModelAdmin):
-    list_display = ("question_text", "exam", "order")
-    inlines = [ChoiceInline]
-
-
-@admin.register(Course)
-class CourseAdmin(admin.ModelAdmin):
-    list_display = ("name",)
-
-
-@admin.register(Lesson)
 class LessonAdmin(admin.ModelAdmin):
     list_display = ("title", "course", "order")
     list_filter = ("course",)
+    ordering = ("course", "order")
 
 
-@admin.register(Exam)
-class ExamAdmin(admin.ModelAdmin):
-    list_display = ("title", "course", "passing_score")
-    inlines = [QuestionInline]
+class QuestionAdmin(admin.ModelAdmin):
+    inlines = [ChoiceInline]
+    list_display = ("text", "course", "grade")
+    list_filter = ("course",)
 
 
-@admin.register(Submission)
-class SubmissionAdmin(admin.ModelAdmin):
-    list_display = ("student", "exam", "score", "passed", "submitted_at")
-    readonly_fields = ("submitted_at",)
-
-
-# Imported framework classes are intentionally available for the lab's admin task:
-# User, Group, ContentType, Session, and LogEntry.
+admin.site.register(Course, CourseAdmin)
+admin.site.register(Lesson, LessonAdmin)
+admin.site.register(Instructor)
+admin.site.register(Learner)
+admin.site.register(Question, QuestionAdmin)
+admin.site.register(Choice)
+admin.site.register(Submission)
