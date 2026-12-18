@@ -1,0 +1,53 @@
+{% extends "onlinecourse/base.html" %}
+{% block title %}{{ course.name }}{% endblock %}
+{% block content %}
+<div class="card mb-4">
+  <div class="card-body">
+    <h1 class="card-title">{{ course.name }}</h1>
+    <p class="card-text">{{ course.description }}</p>
+  </div>
+</div>
+
+<h2 class="mb-3">Course Lessons</h2>
+<div class="list-group mb-4">
+{% for lesson in course.lessons.all %}
+  <div class="list-group-item">
+    <h5>{{ lesson.order }}. {{ lesson.title }}</h5>
+    <p class="mb-0">{{ lesson.content }}</p>
+  </div>
+{% empty %}
+  <div class="list-group-item">No lessons available.</div>
+{% endfor %}
+</div>
+
+<h2 class="mb-3">Assessments</h2>
+{% for exam in course.exams.all %}
+  <div class="card mb-3"><div class="card-body">
+    <h5>{{ exam.title }}</h5>
+    <p>{{ exam.description }}</p>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'onlinecourse:submit' exam.id %}">
+        {% csrf_token %}
+        {% for question in exam.questions.all %}
+          <fieldset class="mb-3">
+            <legend class="fs-6">{{ forloop.counter }}. {{ question.question_text }}</legend>
+            {% for choice in question.choices.all %}
+              <div class="form-check">
+                <input class="form-check-input" type="radio"
+                       name="question_{{ question.id }}" id="choice_{{ choice.id }}"
+                       value="{{ choice.id }}" required>
+                <label class="form-check-label" for="choice_{{ choice.id }}">{{ choice.choice_text }}</label>
+              </div>
+            {% endfor %}
+          </fieldset>
+        {% endfor %}
+        <button class="btn btn-success" type="submit">Submit Mock Exam</button>
+      </form>
+    {% else %}
+      <p><a href="/admin/login/">Log in</a> with a student account to attempt the exam.</p>
+    {% endif %}
+  </div></div>
+{% empty %}
+  <p>No assessments available.</p>
+{% endfor %}
+{% endblock %}
