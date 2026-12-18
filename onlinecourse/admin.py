@@ -1,11 +1,13 @@
+
+
 from django.contrib import admin
 from .models import (
-    Choice,
     Course,
+    Lesson,
     Instructor,
     Learner,
-    Lesson,
     Question,
+    Choice,
     Submission,
 )
 
@@ -25,10 +27,10 @@ class LessonInline(admin.StackedInline):
     extra = 1
 
 
-class CourseAdmin(admin.ModelAdmin):
-    inlines = [LessonInline, QuestionInline]
-    list_display = ("name",)
-    search_fields = ("name", "description")
+class QuestionAdmin(admin.ModelAdmin):
+    inlines = [ChoiceInline]
+    list_display = ("question_text", "course", "grade")
+    list_filter = ("course",)
 
 
 class LessonAdmin(admin.ModelAdmin):
@@ -37,10 +39,10 @@ class LessonAdmin(admin.ModelAdmin):
     ordering = ("course", "order")
 
 
-class QuestionAdmin(admin.ModelAdmin):
-    inlines = [ChoiceInline]
-    list_display = ("text", "course", "grade")
-    list_filter = ("course",)
+class CourseAdmin(admin.ModelAdmin):
+    inlines = [LessonInline, QuestionInline]
+    list_display = ("name",)
+    search_fields = ("name", "description")
 
 
 admin.site.register(Course, CourseAdmin)
