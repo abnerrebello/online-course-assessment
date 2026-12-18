@@ -20,15 +20,15 @@ class QuestionInline(admin.StackedInline):
     extra = 2
 
 
+class LessonInline(admin.StackedInline):
+    model = Lesson
+    extra = 1
+
+
 class CourseAdmin(admin.ModelAdmin):
     inlines = [LessonInline, QuestionInline]
     list_display = ("name",)
     search_fields = ("name", "description")
-
-
-class LessonInline(admin.StackedInline):
-    model = Lesson
-    extra = 1
 
 
 class LessonAdmin(admin.ModelAdmin):
