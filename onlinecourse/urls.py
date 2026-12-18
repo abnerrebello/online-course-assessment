@@ -5,7 +5,22 @@ app_name = "onlinecourse"
 
 urlpatterns = [
     path("", views.course_list, name="course_list"),
-    path("courses/<int:course_id>/", views.course_details, name="course_details"),
-    path("exams/<int:exam_id>/submit/", views.submit, name="submit"),
-    path("submissions/<int:submission_id>/result/", views.show_exam_result, name="show_exam_result"),
+
+    path(
+        "courses/<int:course_id>/",
+        views.course_details,
+        name="course_details"
+    ),
+
+    path(
+        "onlinecourse/<int:course_id>/submit/",
+        views.submit,
+        name="submit"
+    ),
+
+    path(
+        "onlinecourse/<int:course_id>/submission/<int:submission_id>/result/",
+        views.show_exam_result,
+        name="show_exam_result"
+    ),
 ]
